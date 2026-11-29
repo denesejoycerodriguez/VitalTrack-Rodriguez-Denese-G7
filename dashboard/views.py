@@ -1,9 +1,11 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import redirect
+from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
 
 from accounts.models import CustomUser
+from clinic.models import ClinicVisit, Student
 
 
 class DashboardRedirectView(LoginRequiredMixin, View):
@@ -23,12 +25,11 @@ class NurseDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["modules"] = [
-            {"icon": "S", "title": "Student profiles", "text": "Create and update health profiles, conditions, and allergies."},
-            {"icon": "M", "title": "Medication log", "text": "Record each dose with amount, time, and who gave it."},
-            {"icon": "V", "title": "Clinic visits", "text": "Log symptoms and treatment for every visit."},
-            {"icon": "I", "title": "Immunizations", "text": "Track vaccines and see who is due."},
-        ]
+        user = self.request.user
+        context["active_students"] = Student.objects.filter(is_archived=False).count()
+        context["visits_today"] = ClinicVisit.objects.filter(visit_date=timezone.localdate()).count()
+        context["my_visits"] = ClinicVisit.objects.filter(attended_by=user).count()
+        context["recent_visits"] = ClinicVisit.objects.select_related("student").filter(attended_by=user)[:5]
         return context
 
 
@@ -46,4 +47,9 @@ class AdminDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         context["admin_count"] = users.filter(role=CustomUser.Role.ADMIN).count()
         context["inactive_count"] = users.filter(is_active=False).count()
         context["recent_users"] = users.order_by("-date_joined")[:6]
+        context["active_students"] = Student.objects.filter(is_archived=False).count()
+        context["visits_this_month"] = ClinicVisit.objects.filter(
+            visit_date__year=timezone.localdate().year, visit_date__month=timezone.localdate().month
+        ).count()
+        context["recent_visits"] = ClinicVisit.objects.select_related("student", "attended_by")[:6]
         return context
