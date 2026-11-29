@@ -1,0 +1,87 @@
+{% extends "layout_app.html" %}
+{% block title %}Student health profiles{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Student health profiles</h1>
+    <p>Active student directory, allergies, and chronic conditions.</p>
+  </div>
+  {% if user.is_nurse %}
+    <a href="{% url 'student_create' %}" data-modal class="btn btn-primary">+ New student profile</a>
+  {% endif %}
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label" for="id_q">Search name, allergy, or condition</label>
+      <input type="text" name="q" id="id_q" value="{{ query }}" class="form-control" placeholder="e.g., Dela Cruz, Asthma, Peanuts">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="id_grade">Grade level</label>
+      <select name="grade" id="id_grade" class="form-select">
+        <option value="">All grades</option>
+        {% for val, label in grades %}
+          <option value="{{ val }}" {% if selected_grade == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" name="archived" value="1" id="id_archived" {% if show_archived %}checked{% endif %}>
+        <label class="form-check-label" for="id_archived">Include archived</label>
+      </div>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100">Filter</button>
+      {% if query or selected_grade or show_archived %}
+        <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Grade</th>
+          <th>Allergies</th>
+          <th>Medical conditions</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td class="fw-semibold">
+            <a href="{% url 'student_detail' s.pk %}" class="text-decoration-none">{{ s.last_name }}, {{ s.first_name }}</a>
+          </td>
+          <td>{{ s.grade_level }}</td>
+          <td>{{ s.health_profile.allergies|default:"None"|truncatechars:40 }}</td>
+          <td>{{ s.health_profile.medical_conditions|default:"None"|truncatechars:40 }}</td>
+          <td>
+            {% if s.is_archived %}
+              <span class="badge-role badge-off">Archived</span>
+            {% else %}
+              <span class="badge-role">Active</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'student_detail' s.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+            {% if user.is_nurse %}
+              <a href="{% url 'student_edit' s.pk %}" data-modal class="btn btn-sm btn-outline-secondary">Edit</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-muted py-4 text-center">No student records match your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

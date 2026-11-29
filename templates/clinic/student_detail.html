@@ -1,0 +1,74 @@
+{% extends "layout_app.html" %}
+{% block title %}{{ student.first_name }} {{ student.last_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ student.first_name }} {{ student.last_name }}</h1>
+    <p>{{ student.grade_level }} &middot; Born {{ student.date_of_birth|date:"F j, Y" }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">Back to list</a>
+    {% if user.is_nurse %}
+      <a href="{% url 'visit_create' %}?student={{ student.pk }}" data-modal class="btn btn-primary">+ Log clinic visit</a>
+      <a href="{% url 'student_edit' student.pk %}" data-modal class="btn btn-outline-secondary">Edit profile</a>
+      <a href="{% url 'student_archive' student.pk %}" data-modal class="btn btn-outline-secondary">{% if student.is_archived %}Restore{% else %}Archive{% endif %}</a>
+      {% if student.is_archived %}<a href="{% url 'student_delete' student.pk %}" data-modal class="btn btn-outline-danger">Delete</a>{% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="m-0">Health profile</h2>
+        {% if student.is_archived %}
+          <span class="badge-role badge-off">Archived</span>
+        {% else %}
+          <span class="badge-role">Active</span>
+        {% endif %}
+      </div>
+      <dl class="dl">
+        <dt>Allergies</dt>
+        <dd>{{ student.health_profile.allergies|default:"None recorded"|linebreaksbr }}</dd>
+        <dt>Conditions</dt>
+        <dd>{{ student.health_profile.medical_conditions|default:"None recorded"|linebreaksbr }}</dd>
+        <dt>Registered by</dt>
+        <dd>{{ student.created_by.get_full_name|default:student.created_by.username }}</dd>
+        <dt>Last updated</dt>
+        <dd>{{ student.health_profile.updated_at|date:"M j, Y, g:i A" }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <h2>Clinic visit history</h2>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Symptoms</th>
+              <th>Treatment given</th>
+              <th>Nurse</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in student.clinic_visits.all %}
+            <tr>
+              <td class="text-nowrap fw-semibold">{{ v.visit_date|date:"M j, Y" }}</td>
+              <td>{{ v.symptoms|truncatechars:45 }}</td>
+              <td>{{ v.treatment_given|truncatechars:45 }}</td>
+              <td>{{ v.attended_by.get_full_name|default:v.attended_by.username }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No clinic visits recorded for this student yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
