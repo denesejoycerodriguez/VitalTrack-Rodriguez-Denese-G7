@@ -1,0 +1,66 @@
+{% extends "layout_app.html" %}
+{% block title %}Clinic visits{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Clinic visits</h1>
+    <p>Daily student clinic logs, symptoms, and treatments administered.</p>
+  </div>
+  {% if user.is_nurse %}
+    <a href="{% url 'visit_create' %}" data-modal class="btn btn-primary">+ Log clinic visit</a>
+  {% endif %}
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-10">
+      <label class="form-label" for="id_q">Search by student name, symptom, or treatment</label>
+      <input type="text" name="q" id="id_q" value="{{ query }}" class="form-control" placeholder="e.g., Headache, Fever, Paracetamol">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100">Search</button>
+      {% if query %}
+        <a href="{% url 'visit_list' %}" class="btn btn-outline-secondary">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Visit date</th>
+          <th>Student</th>
+          <th>Symptoms</th>
+          <th>Treatment given</th>
+          <th>Attended by</th>
+          {% if user.is_nurse %}<th class="text-end">Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in visits %}
+        <tr>
+          <td class="text-nowrap fw-semibold">{{ v.visit_date|date:"M j, Y" }}</td>
+          <td><a href="{% url 'student_detail' v.student.pk %}" class="text-decoration-none fw-semibold">{{ v.student.last_name }}, {{ v.student.first_name }}</a></td>
+          <td>{{ v.symptoms|truncatechars:45 }}</td>
+          <td>{{ v.treatment_given|truncatechars:45 }}</td>
+          <td>{{ v.attended_by.get_full_name|default:v.attended_by.username }}</td>
+          {% if user.is_nurse %}
+          <td class="text-end text-nowrap">
+            {% if v.attended_by_id == user.id %}
+            <a href="{% url 'visit_edit' v.pk %}" data-modal class="btn btn-sm btn-outline-secondary">Edit</a>
+            <a href="{% url 'visit_delete' v.pk %}" data-modal class="btn btn-sm btn-outline-danger">Delete</a>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-muted py-4 text-center">No clinic visits recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
