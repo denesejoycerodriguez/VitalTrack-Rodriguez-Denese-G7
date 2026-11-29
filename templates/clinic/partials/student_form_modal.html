@@ -1,0 +1,21 @@
+<form method="post" action="{{ request.get_full_path }}" novalidate>
+  {% csrf_token %}
+  <div class="modal-header">
+    <h2 class="modal-title fs-5">{% if is_edit %}Edit {{ student.first_name }} {{ student.last_name }}{% else %}New student health profile{% endif %}</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  <div class="modal-body">
+    {% if student_form.errors or profile_form.errors %}
+      <div class="alert alert-danger" role="alert">Please check the highlighted fields below.</div>
+    {% endif %}
+    <h3 class="modal-section">Student information</h3>
+    {% with form=student_form %}{% include "includes/form_fields.html" %}{% endwith %}
+    <hr class="my-3">
+    <h3 class="modal-section">Health profile</h3>
+    {% with form=profile_form %}{% include "includes/form_fields.html" %}{% endwith %}
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+    <button type="submit" class="btn btn-primary">{% if is_edit %}Save changes{% else %}Create profile{% endif %}</button>
+  </div>
+</form>

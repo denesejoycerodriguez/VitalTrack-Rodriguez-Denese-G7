@@ -8,14 +8,16 @@
       <div class="nav-group">Overview</div>
       <a class="side-link {% if current == 'nurse_dashboard' or current == 'admin_dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
       {% if user.is_admin_role %}
-        <div class="nav-group">Administration</div>
+        <div class="nav-group">Oversight</div>
+        <a class="side-link {% if current and 'student_' in current %}active{% endif %}" href="{% url 'student_list' %}">Students</a>
+        <a class="side-link {% if current and 'visit_' in current %}active{% endif %}" href="{% url 'visit_list' %}">Clinic visits</a>
         <span class="side-link disabled" aria-disabled="true">Reports <span class="soon">Soon</span></span>
         <a class="side-link" href="/admin/">Manage users</a>
       {% else %}
         <div class="nav-group">Clinic</div>
-        <span class="side-link disabled" aria-disabled="true">Students <span class="soon">Soon</span></span>
+        <a class="side-link {% if current and 'student_' in current %}active{% endif %}" href="{% url 'student_list' %}">Students</a>
+        <a class="side-link {% if current and 'visit_' in current %}active{% endif %}" href="{% url 'visit_list' %}">Clinic visits</a>
         <span class="side-link disabled" aria-disabled="true">Medication log <span class="soon">Soon</span></span>
-        <span class="side-link disabled" aria-disabled="true">Clinic visits <span class="soon">Soon</span></span>
         <span class="side-link disabled" aria-disabled="true">Immunizations <span class="soon">Soon</span></span>
       {% endif %}
       <div class="nav-group">Account</div>
@@ -34,5 +36,11 @@
     {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>{% endfor %}
     {% block content %}{% endblock %}
   </main>
+</div>
+
+<div class="modal fade" id="appModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content"></div>
+  </div>
 </div>
 {% endblock %}
