@@ -6,13 +6,36 @@
   <p>You're signed in as {{ user.get_role_display }}. Last login: {{ user.last_login|date:"M j, Y, g:i A"|default:"first visit" }}.</p>
   {% include "includes/pulse.html" %}
 </div>
-<h2 class="fs-5 mb-3">Your clinic tools</h2>
-<div class="row g-3">
-  {% for m in modules %}
-  <div class="col-md-6">
-    <div class="module"><span class="ico" aria-hidden="true">{{ m.icon }}</span><div><h3>{{ m.title }}</h3><p>{{ m.text }}</p></div></div>
-  </div>
-  {% endfor %}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat"><div class="num">{{ active_students }}</div><div class="lbl">Active student profiles</div></div></div>
+  <div class="col-md-4"><div class="stat"><div class="num">{{ visits_today }}</div><div class="lbl">Clinic visits today</div></div></div>
+  <div class="col-md-4"><div class="stat"><div class="num">{{ my_visits }}</div><div class="lbl">Visits you logged</div></div></div>
 </div>
-<p class="field-help mt-3">These tools unlock as each module is built.</p>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{% url 'student_create' %}" data-modal class="btn btn-primary">+ New student profile</a>
+  <a href="{% url 'visit_create' %}" data-modal class="btn btn-primary">+ Log clinic visit</a>
+  <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">Search students</a>
+  <a href="{% url 'visit_list' %}" class="btn btn-outline-secondary">All visits</a>
+</div>
+
+<div class="panel">
+  <h2>Your latest visit logs</h2>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Student</th><th>Symptoms</th></tr></thead>
+      <tbody>
+        {% for v in recent_visits %}
+        <tr>
+          <td class="text-nowrap">{{ v.visit_date|date:"M j, Y" }}</td>
+          <td><a href="{% url 'student_detail' v.student.pk %}" class="text-decoration-none fw-semibold">{{ v.student.last_name }}, {{ v.student.first_name }}</a></td>
+          <td>{{ v.symptoms|truncatechars:60 }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="3" class="text-muted">You haven't logged any visits yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="field-help mt-3">Medication logging and immunization tracking will be added in the next increment.</p>
 {% endblock %}

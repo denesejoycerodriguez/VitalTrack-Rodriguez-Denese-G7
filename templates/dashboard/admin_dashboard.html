@@ -3,13 +3,39 @@
 {% block content %}
 <div class="page-head">
   <div><h1>Admin dashboard</h1><p>Welcome back, {{ user.first_name|default:user.username }}.</p></div>
-  <a href="/admin/" class="btn btn-primary">Manage users</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'student_list' %}" class="btn btn-primary">View students</a>
+    <a href="{% url 'visit_list' %}" class="btn btn-outline-secondary">View clinic visits</a>
+    <a href="/admin/" class="btn btn-outline-secondary">Manage users</a>
+  </div>
 </div>
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ total_users }}</div><div class="lbl">Total users</div></div></div>
   <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ nurse_count }}</div><div class="lbl">School nurses</div></div></div>
   <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ admin_count }}</div><div class="lbl">Administrators</div></div></div>
   <div class="col-6 col-lg-3"><div class="stat {% if inactive_count %}alert-stat{% endif %}"><div class="num">{{ inactive_count }}</div><div class="lbl">Inactive accounts</div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ active_students }}</div><div class="lbl">Active student profiles</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ visits_this_month }}</div><div class="lbl">Clinic visits this month</div></div></div>
+</div>
+<div class="panel mb-4">
+  <h2>Latest clinic visits</h2>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Student</th><th>Symptoms</th><th>Nurse</th></tr></thead>
+      <tbody>
+        {% for v in recent_visits %}
+        <tr>
+          <td class="text-nowrap">{{ v.visit_date|date:"M j, Y" }}</td>
+          <td><a href="{% url 'student_detail' v.student.pk %}" class="text-decoration-none fw-semibold">{{ v.student.last_name }}, {{ v.student.first_name }}</a></td>
+          <td>{{ v.symptoms|truncatechars:50 }}</td>
+          <td>{{ v.attended_by.get_full_name|default:v.attended_by.username }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="4" class="text-muted">No clinic visits recorded yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 <div class="panel">
   <h2>Newest accounts</h2>
