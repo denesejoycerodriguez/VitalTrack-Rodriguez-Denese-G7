@@ -1,0 +1,8 @@
+{% extends "layout_app.html" %}
+{% block title %}Delete clinic visit{% endblock %}
+{% block content %}
+<div class="modal-content mx-auto" style="max-width:640px">
+  {% url 'visit_list' as cancel_url %}
+  {% include "clinic/partials/confirm_modal.html" %}
+</div>
+{% endblock %}

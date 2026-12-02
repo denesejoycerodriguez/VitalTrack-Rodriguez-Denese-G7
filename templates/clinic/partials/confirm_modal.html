@@ -6,7 +6,7 @@
   </div>
   <div class="modal-body"><p class="mb-0">{{ message }}</p></div>
   <div class="modal-footer">
-    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+    <a href="{{ cancel_url|default:'#' }}" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</a>
     <button type="submit" class="btn {{ button_class|default:'btn-primary' }}">{{ button }}</button>
   </div>
 </form>
