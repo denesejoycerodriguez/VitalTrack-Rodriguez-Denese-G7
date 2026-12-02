@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser, UserManager
+from django.core.validators import RegexValidator
 from django.db import models
 
 
@@ -19,10 +20,19 @@ class CustomUser(AbstractUser):
         choices=Role.choices,
         default=Role.NURSE,  
     )
-    contact_number = models.CharField(max_length=20, blank=True)
+    contact_number = models.CharField(
+        max_length=20,
+        blank=True,
+        validators=[RegexValidator(r"^[0-9+()\-\s]{7,20}$", "Enter a valid contact number (digits, spaces, + ( ) - only).")],
+    )
     profile_photo = models.ImageField(upload_to="profiles/", blank=True, null=True)
 
     objects = CustomUserManager()
+
+    def save(self, *args, **kwargs):
+        # Keep Django-admin access in line with the role: Administrators are staff, nurses are not.
+        self.is_staff = self.is_superuser or self.role == self.Role.ADMIN
+        super().save(*args, **kwargs)
 
     @property
     def is_nurse(self):

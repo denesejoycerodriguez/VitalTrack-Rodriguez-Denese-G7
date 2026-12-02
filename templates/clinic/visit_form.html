@@ -1,0 +1,8 @@
+{% extends "layout_app.html" %}
+{% block title %}Clinic visit{% endblock %}
+{% block content %}
+<div class="modal-content mx-auto" style="max-width:640px">
+  {% url 'visit_list' as cancel_url %}
+  {% include "clinic/partials/visit_form_modal.html" %}
+</div>
+{% endblock %}

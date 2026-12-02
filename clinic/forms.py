@@ -59,6 +59,10 @@ class ClinicVisitForm(StyledFormMixin, forms.ModelForm):
         if self.instance.pk:
             allowed |= Q(pk=self.instance.student_id)
         self.fields["student"].queryset = Student.objects.filter(allowed)
+        # Same-name students must be tell-apart-able: show grade and date of birth
+        self.fields["student"].label_from_instance = lambda s: (
+            f"{s.last_name}, {s.first_name} ({s.grade_level}, born {s.date_of_birth:%Y-%m-%d})"
+        )
         self.fields["student"].widget.attrs["class"] = "form-select"
         self._style()
 
