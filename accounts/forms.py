@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
 
 from .models import CustomUser
 
@@ -66,6 +66,13 @@ class CustomUserCreationForm(StyledFormMixin, EmailCleanMixin, UserCreationForm)
         self.fields["password2"].label = "Confirm password"
         self._style()
 
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.is_active = False  # ISS-09: an administrator must approve the account
+        if commit:
+            user.save()
+        return user
+
 
 class ProfileUpdateForm(StyledFormMixin, EmailCleanMixin, forms.ModelForm):
     first_name = forms.CharField(max_length=50, required=True)
@@ -86,3 +93,9 @@ class ProfileUpdateForm(StyledFormMixin, EmailCleanMixin, forms.ModelForm):
         if photo and hasattr(photo, "size") and photo.size > MAX_UPLOAD:  
             raise forms.ValidationError("Profile photo must not exceed 5MB.")
         return photo
+
+
+class StyledPasswordChangeForm(StyledFormMixin, PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._style()
