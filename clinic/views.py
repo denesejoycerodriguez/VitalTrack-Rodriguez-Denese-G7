@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -45,6 +46,17 @@ class ModalResponseMixin:
         return response
 
 
+class QueryStringMixin:
+    """Keeps the search filters in the Previous/Next page links."""
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        ctx["querystring"] = params.urlencode() + "&" if params else ""
+        return ctx
+
+
 class NurseRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     """BR-07: Only active School Nurses may create, update, archive, or delete clinic records."""
 
@@ -64,10 +76,11 @@ class OwnVisitMixin:
 
 # --- STUDENT HEALTH PROFILES ---
 
-class StudentListView(LoginRequiredMixin, ListView):
+class StudentListView(LoginRequiredMixin, QueryStringMixin, ListView):
     model = Student
     template_name = "clinic/student_list.html"
     context_object_name = "students"
+    paginate_by = 10
 
     def get_queryset(self):
         show_archived = self.request.GET.get("archived") == "1"
@@ -127,14 +140,15 @@ class StudentCreateView(StudentFormBase):
         student_form = StudentForm(request.POST)
         profile_form = HealthProfileForm(request.POST)
         if student_form.is_valid() and profile_form.is_valid():
-            student = student_form.save(commit=False)
-            student.created_by = request.user
-            student.save()
+            with transaction.atomic():  # student and profile are saved together or not at all
+                student = student_form.save(commit=False)
+                student.created_by = request.user
+                student.save()
 
-            profile = profile_form.save(commit=False)
-            profile.student = student
-            profile.updated_by = request.user
-            profile.save()
+                profile = profile_form.save(commit=False)
+                profile.student = student
+                profile.updated_by = request.user
+                profile.save()
 
             messages.success(request, f"Student health profile for {student.first_name} {student.last_name} created.")
             return modal_done(request, reverse("student_detail", args=[student.pk]))
@@ -166,10 +180,11 @@ class StudentUpdateView(StudentFormBase):
         student_form = StudentForm(request.POST, instance=student)
         profile_form = HealthProfileForm(request.POST, instance=profile)
         if student_form.is_valid() and profile_form.is_valid():
-            student_form.save()
-            prof = profile_form.save(commit=False)
-            prof.updated_by = request.user
-            prof.save()
+            with transaction.atomic():
+                student_form.save()
+                prof = profile_form.save(commit=False)
+                prof.updated_by = request.user
+                prof.save()
             messages.success(request, "Student health profile updated.")
             return modal_done(request, reverse("student_detail", args=[student.pk]))
         return self.render_forms(
@@ -181,10 +196,10 @@ class StudentUpdateView(StudentFormBase):
 class StudentToggleArchiveView(NurseRequiredMixin, View):
     def get(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
-        if not wants_modal(request):
-            return redirect("student_detail", pk=pk)
         restoring = student.is_archived
-        return render(request, "clinic/partials/confirm_modal.html", {
+        template = "clinic/partials/confirm_modal.html" if wants_modal(request) else "clinic/student_confirm_archive.html"
+        return render(request, template, {
+            "object": student,
             "title": "Restore student?" if restoring else "Archive student?",
             "message": (
                 f"{student.first_name} {student.last_name} will appear in the active student list again."
@@ -213,17 +228,17 @@ class StudentDeleteView(NurseRequiredMixin, View):
 
     def get(self, request, pk):
         student = self.get_student(pk)
-        if wants_modal(request):
-            return render(request, "clinic/partials/confirm_modal.html", {
-                "title": "Delete student record?",
-                "message": (
-                    f"This permanently deletes {student.first_name} {student.last_name}, their health "
-                    "profile, and all linked clinic visits. This cannot be undone."
-                ),
-                "button": "Delete permanently",
-                "button_class": "btn-danger",
-            })
-        return render(request, "clinic/student_confirm_delete.html", {"object": student})
+        template = "clinic/partials/confirm_modal.html" if wants_modal(request) else "clinic/student_confirm_delete.html"
+        return render(request, template, {
+            "object": student,
+            "title": "Delete student record?",
+            "message": (
+                f"This permanently deletes {student.first_name} {student.last_name}, their health "
+                "profile, and all linked clinic visits. This cannot be undone."
+            ),
+            "button": "Delete permanently",
+            "button_class": "btn-danger",
+        })
 
     def post(self, request, pk):
         self.get_student(pk).delete()
@@ -233,10 +248,11 @@ class StudentDeleteView(NurseRequiredMixin, View):
 
 # --- CLINIC VISITS ---
 
-class ClinicVisitListView(LoginRequiredMixin, ListView):
+class ClinicVisitListView(LoginRequiredMixin, QueryStringMixin, ListView):
     model = ClinicVisit
     template_name = "clinic/visit_list.html"
     context_object_name = "visits"
+    paginate_by = 10
 
     def get_queryset(self):
         qs = ClinicVisit.objects.select_related("student", "attended_by")

@@ -15,7 +15,7 @@
     {% with form=profile_form %}{% include "includes/form_fields.html" %}{% endwith %}
   </div>
   <div class="modal-footer">
-    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+    <a href="{{ cancel_url|default:'#' }}" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</a>
     <button type="submit" class="btn btn-primary">{% if is_edit %}Save changes{% else %}Create profile{% endif %}</button>
   </div>
 </form>

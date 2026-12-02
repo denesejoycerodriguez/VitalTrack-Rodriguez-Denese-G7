@@ -6,6 +6,6 @@
     <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="field-help">(optional)</span>{% endif %}</label>
     {{ field }}
     {% for e in field.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
-    {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+    {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
   </div>
 {% endfor %}
