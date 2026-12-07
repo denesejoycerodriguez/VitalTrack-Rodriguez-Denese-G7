@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
 
+from .backends import find_user
 from .models import CustomUser
 
 MAX_UPLOAD = 5 * 1024 * 1024  
@@ -38,12 +39,25 @@ class LoginForm(StyledFormMixin, AuthenticationForm):
     )
     error_messages = {
         "invalid_login": "That username/email and password don't match. Check both and try again.",
-        "inactive": "This account is inactive. Ask an administrator to reactivate it.",  # BR-15
+        "inactive": "This account is inactive. If you just registered, an administrator must approve it first.",  # BR-15
     }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._style()
+
+    def clean(self):
+        try:
+            return super().clean()
+        except forms.ValidationError:
+            # Tell a correct-password user that the account is inactive/unapproved, without logging them in.
+            username = self.cleaned_data.get("username")
+            password = self.cleaned_data.get("password")
+            if username and password:
+                user = find_user(username)
+                if user is not None and not user.is_active and user.check_password(password):
+                    raise forms.ValidationError(self.error_messages["inactive"], code="inactive")
+            raise
 
 
 class CustomUserCreationForm(StyledFormMixin, EmailCleanMixin, UserCreationForm):
