@@ -1,0 +1,25 @@
+{% extends "layout_app.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports</h1><p>System-wide summaries for administrators.</p></div></div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <a href="{% url 'report_medication' %}" class="module text-decoration-none text-reset">
+      <span class="ico" aria-hidden="true">M</span>
+      <div><h3>Medication compliance</h3><p>Doses given versus doses missed per student over a date range.</p></div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'report_immunization' %}" class="module text-decoration-none text-reset">
+      <span class="ico" aria-hidden="true">I</span>
+      <div><h3>Immunization compliance</h3><p>The percentage of students up to date on the vaccines required for their grade.</p></div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'report_visits' %}" class="module text-decoration-none text-reset">
+      <span class="ico" aria-hidden="true">V</span>
+      <div><h3>Clinic visit trends</h3><p>Visits by month and grade, and the most common symptoms.</p></div>
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+<form method="post" action="{{ request.get_full_path }}" novalidate>
+  {% csrf_token %}
+  <div class="modal-header">
+    <h2 class="modal-title fs-5">{{ form_title }}</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  <div class="modal-body">
+    {% if form.errors %}
+      <div class="alert alert-danger" role="alert">Please fix the highlighted errors below.</div>
+    {% endif %}
+    {% include "includes/form_fields.html" %}
+  </div>
+  <div class="modal-footer">
+    <a href="{{ cancel_url|default:'#' }}" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</a>
+    <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+  </div>
+</form>

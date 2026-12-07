@@ -1,0 +1,42 @@
+{% extends "layout_app.html" %}
+{% block title %}Medication compliance{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Medication compliance</h1><p>Doses given versus missed per student, based on each prescription's schedule.</p></div>
+  <a href="{% url 'report_index' %}" class="btn btn-outline-secondary">All reports</a>
+</div>
+<div class="panel mb-4">{% include "includes/date_range_form.html" %}</div>
+
+{% if start %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ report.totals.expected }}</div><div class="lbl">Doses expected</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ report.totals.counted }}</div><div class="lbl">Doses given on schedule</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat {% if report.totals.missed %}alert-stat{% endif %}"><div class="num">{{ report.totals.missed }}</div><div class="lbl">Doses missed</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num">{% if report.totals.compliance is None %}n/a{% else %}{{ report.totals.compliance|floatformat:"-1" }}%{% endif %}</div><div class="lbl">Overall compliance</div></div></div>
+</div>
+<div class="panel">
+  <h2>{{ start|date:"M j, Y" }} to {{ end|date:"M j, Y" }}</h2>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Student</th><th>Prescriptions</th><th>Expected</th><th>Given</th><th>Missed</th><th>Compliance</th><th>Other doses</th></tr></thead>
+      <tbody>
+        {% for r in report.rows %}
+        <tr>
+          <td><a href="{% url 'student_detail' r.student.pk %}" class="text-decoration-none fw-semibold">{{ r.student.last_name }}, {{ r.student.first_name }}</a></td>
+          <td>{{ r.prescriptions }}</td>
+          <td>{{ r.expected }}</td>
+          <td>{{ r.counted }}</td>
+          <td>{% if r.missed %}<span class="badge-role badge-off">{{ r.missed }}</span>{% else %}0{% endif %}</td>
+          <td>{% if r.compliance is None %}n/a{% else %}{{ r.compliance|floatformat:"-1" }}%{% endif %}</td>
+          <td>{{ r.other_doses }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-muted py-4 text-center">No prescriptions were active in this date range.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="field-help mt-3 mb-0">Expected doses come from each prescription's frequency and the days it was active in the range. "As needed" prescriptions and one-off doses are counted under Other doses and can't be missed. Archived students are not included.</p>
+</div>
+{% endif %}
+{% endblock %}

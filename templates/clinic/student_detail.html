@@ -10,6 +10,8 @@
     <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">Back to list</a>
     {% if user.is_nurse %}
       <a href="{% url 'visit_create' %}?student={{ student.pk }}" data-modal class="btn btn-primary">+ Log clinic visit</a>
+      <a href="{% url 'medication_create' %}?student={{ student.pk }}" data-modal class="btn btn-primary">+ Log dose</a>
+      <a href="{% url 'immunization_create' %}?student={{ student.pk }}" data-modal class="btn btn-primary">+ Immunization</a>
       <a href="{% url 'student_edit' student.pk %}" data-modal class="btn btn-outline-secondary">Edit profile</a>
       <a href="{% url 'student_archive' student.pk %}" data-modal class="btn btn-outline-secondary">{% if student.is_archived %}Restore{% else %}Archive{% endif %}</a>
       {% if student.is_archived %}<a href="{% url 'student_delete' student.pk %}" data-modal class="btn btn-outline-danger">Delete</a>{% endif %}
@@ -68,6 +70,103 @@
           </tbody>
         </table>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-0">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      {% with status=student.immunization_status %}
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="m-0">Immunizations</h2>
+        {% if status.required == 0 %}
+          <span class="badge-role">No requirements set for {{ student.grade_level }}</span>
+        {% elif status.compliant %}
+          <span class="badge-role">Up to date</span>
+        {% else %}
+          <span class="badge-role badge-off">Missing {{ status.missing|length }} of {{ status.required }}</span>
+        {% endif %}
+      </div>
+      {% if status.missing %}
+        <p class="field-help mb-3">Still needed for {{ student.grade_level }}: {{ status.missing|join:", " }}</p>
+      {% endif %}
+      {% endwith %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Vaccine</th><th>Date given</th><th>Recorded by</th>{% if user.is_nurse %}<th class="text-end">Actions</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for i in student.immunizations.all %}
+            <tr>
+              <td class="fw-semibold">{{ i.vaccine_type }}</td>
+              <td class="text-nowrap">{{ i.admin_date|date:"M j, Y" }}</td>
+              <td>{{ i.recorded_by.get_full_name|default:i.recorded_by.username }}</td>
+              {% if user.is_nurse %}
+              <td class="text-end text-nowrap">
+                <a href="{% url 'immunization_edit' i.pk %}" data-modal class="btn btn-sm btn-outline-secondary">Edit</a>
+                <a href="{% url 'immunization_delete' i.pk %}" data-modal class="btn btn-sm btn-outline-danger">Delete</a>
+              </td>
+              {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No immunizations recorded for this student yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="m-0">Medication</h2>
+        {% if user.is_nurse %}
+          <a href="{% url 'schedule_create' %}?student={{ student.pk }}" data-modal class="btn btn-sm btn-outline-secondary">+ Prescription</a>
+        {% endif %}
+      </div>
+      <h3 class="modal-section">Prescriptions</h3>
+      <div class="table-responsive mb-3">
+        <table class="table">
+          <thead><tr><th>Medication</th><th>Dose</th><th>Schedule</th>{% if user.is_nurse %}<th class="text-end">Actions</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for sc in student.medication_schedules.all %}
+            <tr>
+              <td class="fw-semibold">{{ sc.medication_name }}{% if not sc.is_active %} <span class="field-help">(ended or not started)</span>{% endif %}</td>
+              <td class="text-nowrap">{{ sc.dosage|floatformat:"-2" }} {{ sc.get_unit_display }}</td>
+              <td>{{ sc.frequency }}<br><span class="field-help">{{ sc.start_date|date:"M j, Y" }}{% if sc.end_date %} to {{ sc.end_date|date:"M j, Y" }}{% else %} onward{% endif %}</span></td>
+              {% if user.is_nurse %}
+              <td class="text-end text-nowrap">
+                <a href="{% url 'schedule_edit' sc.pk %}" data-modal class="btn btn-sm btn-outline-secondary">Edit</a>
+                <a href="{% url 'schedule_delete' sc.pk %}" data-modal class="btn btn-sm btn-outline-danger">Delete</a>
+              </td>
+              {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No prescriptions on file.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <h3 class="modal-section">Recent doses given</h3>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>When</th><th>Medication</th><th>Dose</th><th>Nurse</th></tr></thead>
+          <tbody>
+            {% for log in student.medication_logs.all|slice:":5" %}
+            <tr>
+              <td class="text-nowrap">{{ log.administered_at|date:"M j, g:i A" }}</td>
+              <td>{{ log.medication_name }}</td>
+              <td class="text-nowrap">{{ log.dosage|floatformat:"-2" }} {{ log.get_unit_display }}</td>
+              <td>{{ log.nurse.get_full_name|default:log.nurse.username }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No doses logged for this student yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <a href="{% url 'medication_list' %}?q={{ student.last_name|urlencode }}" class="btn btn-sm btn-outline-secondary mt-2">All doses for this surname</a>
     </div>
   </div>
 </div>

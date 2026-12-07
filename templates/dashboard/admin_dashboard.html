@@ -4,8 +4,11 @@
 <div class="page-head">
   <div><h1>Admin dashboard</h1><p>Welcome back, {{ user.first_name|default:user.username }}.</p></div>
   <div class="d-flex flex-wrap gap-2">
-    <a href="{% url 'student_list' %}" class="btn btn-primary">View students</a>
+    <a href="{% url 'report_index' %}" class="btn btn-primary">Reports</a>
+    <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">View students</a>
     <a href="{% url 'visit_list' %}" class="btn btn-outline-secondary">View clinic visits</a>
+    <a href="{% url 'medication_list' %}" class="btn btn-outline-secondary">Medication log</a>
+    <a href="{% url 'immunization_list' %}" class="btn btn-outline-secondary">Immunizations</a>
     <a href="/admin/" class="btn btn-outline-secondary">Manage users</a>
   </div>
 </div>
@@ -18,6 +21,8 @@
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ active_students }}</div><div class="lbl">Active student profiles</div></div></div>
   <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ visits_this_month }}</div><div class="lbl">Clinic visits this month</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ doses_this_month }}</div><div class="lbl">Doses given this month</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ immunization_total }}</div><div class="lbl">Immunization records</div></div></div>
 </div>
 <div class="panel mb-4">
   <h2>Latest clinic visits</h2>
