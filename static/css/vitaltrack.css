@@ -109,3 +109,10 @@ a:focus-visible,button:focus-visible,.form-control:focus-visible{outline:3px sol
 /* Make tall pop-up forms scroll (the form wraps header/body/footer) */
 .modal-content > form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
 .modal-content > form .modal-body{flex:1 1 auto;overflow-y:auto;min-height:0}
+
+/* Report bars */
+progress.bar{display:block;width:100%;height:10px;border:0;border-radius:99px;overflow:hidden;appearance:none;-webkit-appearance:none;background:var(--mist)}
+progress.bar::-webkit-progress-bar{background:var(--mist);border-radius:99px}
+progress.bar::-webkit-progress-value{background:var(--teal);border-radius:99px}
+progress.bar::-moz-progress-bar{background:var(--teal);border-radius:99px}
+a.module:hover{border-color:var(--teal);background:#fff}

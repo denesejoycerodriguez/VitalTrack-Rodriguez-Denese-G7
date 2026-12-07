@@ -117,7 +117,10 @@ class StudentDetailView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         return Student.objects.select_related("health_profile", "created_by").prefetch_related(
-            "clinic_visits__attended_by"
+            "clinic_visits__attended_by",
+            "immunizations__recorded_by",
+            "medication_schedules",
+            "medication_logs__nurse",
         )
 
 

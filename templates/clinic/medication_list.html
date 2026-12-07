@@ -1,0 +1,61 @@
+{% extends "layout_app.html" %}
+{% block title %}Medication log{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Medication log</h1>
+    <p>Every dose given at the clinic, with who gave it and when.</p>
+  </div>
+  {% if user.is_nurse %}
+    <a href="{% url 'medication_create' %}" data-modal class="btn btn-primary">+ Log medication dose</a>
+  {% endif %}
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-10">
+      <label class="form-label" for="id_q">Search by student name or medication</label>
+      <input type="text" name="q" id="id_q" value="{{ query }}" class="form-control" placeholder="e.g., Paracetamol, Garcia">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100">Search</button>
+      {% if query %}<a href="{% url 'medication_list' %}" class="btn btn-outline-secondary">Reset</a>{% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Given at</th><th>Student</th><th>Medication</th><th>Dose</th><th>Given by</th>
+          {% if user.is_nurse %}<th class="text-end">Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="text-nowrap fw-semibold">{{ log.administered_at|date:"M j, Y g:i A" }}</td>
+          <td><a href="{% url 'student_detail' log.student.pk %}" class="text-decoration-none fw-semibold">{{ log.student.last_name }}, {{ log.student.first_name }}</a></td>
+          <td>{{ log.medication_name }}{% if log.schedule %} <span class="field-help">(prescribed)</span>{% endif %}</td>
+          <td class="text-nowrap">{{ log.dosage|floatformat:"-2" }} {{ log.get_unit_display }}</td>
+          <td>{{ log.nurse.get_full_name|default:log.nurse.username }}</td>
+          {% if user.is_nurse %}
+          <td class="text-end text-nowrap">
+            {% if log.nurse_id == user.id %}
+            <a href="{% url 'medication_edit' log.pk %}" data-modal class="btn btn-sm btn-outline-secondary">Edit</a>
+            <a href="{% url 'medication_delete' log.pk %}" data-modal class="btn btn-sm btn-outline-danger">Delete</a>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-muted py-4 text-center">No medication doses logged yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

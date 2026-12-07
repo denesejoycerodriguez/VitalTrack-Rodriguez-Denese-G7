@@ -176,6 +176,7 @@ class ProfileTests(TestCase):
         self.assertTrue(self.client.login(username="nina", password="An0ther-Pass-5512"))
 
     def test_iss09_new_account_needs_approval(self):
+        self.client.logout()  # setUp logs in as a nurse; sign-up is only for logged-out visitors
         self.client.post(reverse("signup"), {
             "first_name": "New", "last_name": "Nurse", "username": "newnurse",
             "email": "new@example.com", "contact_number": "",
@@ -192,6 +193,7 @@ class ProfileTests(TestCase):
         import pathlib, tempfile
         from django.test import override_settings
         CustomUser.objects.create_user("pic", "pic@example.com", "Str0ng-pass-123")
+        self.client.logout()  # setUp logs in as a nurse; this test starts anonymous
         with tempfile.TemporaryDirectory() as tmp, override_settings(MEDIA_ROOT=tmp, DEBUG=False):
             pathlib.Path(tmp, "profiles").mkdir()
             pathlib.Path(tmp, "profiles", "a.txt").write_text("x")

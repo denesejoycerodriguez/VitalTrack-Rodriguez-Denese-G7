@@ -1,0 +1,13 @@
+<form method="get" class="row g-2 align-items-start">
+  {% for field in form %}
+  <div class="col-md-4">
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% for e in field.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="col-md-4 d-flex gap-2 align-items-end" style="margin-top:1.75rem">
+    <button type="submit" class="btn btn-primary">Run report</button>
+    <a href="?" class="btn btn-outline-secondary">Reset</a>
+  </div>
+</form>
