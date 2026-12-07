@@ -1,0 +1,56 @@
+{% extends "layout_app.html" %}
+{% block title %}Clinic visit trends{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Clinic visit trends</h1><p>How many students visit the clinic, when, and why.</p></div>
+  <a href="{% url 'report_index' %}" class="btn btn-outline-secondary">All reports</a>
+</div>
+<div class="panel mb-4">{% include "includes/date_range_form.html" %}</div>
+
+{% if start %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat"><div class="num">{{ report.total }}</div><div class="lbl">Visits in range</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <h2>Visits by month</h2>
+      {% for m in report.months %}
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <div style="width:90px" class="text-nowrap">{{ m.month|date:"M Y" }}</div>
+        <progress class="bar flex-grow-1" value="{{ m.pct }}" max="100" aria-label="Visits in {{ m.month|date:'M Y' }}"></progress>        <div style="width:36px" class="text-end fw-semibold">{{ m.total }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <h2>Most common symptoms</h2>
+      {% for s in report.symptoms %}
+      <div class="mb-2">
+        <div class="d-flex justify-content-between"><span>{{ s.name }}</span><span class="fw-semibold">{{ s.total }}</span></div>
+        <progress class="bar" value="{{ s.pct }}" max="100" aria-label="{{ s.name }}"></progress>      </div>
+      {% empty %}
+      <p class="text-muted mb-0">No visits in this date range.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<div class="panel mt-4">
+  <h2>Visits by grade</h2>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Grade</th><th>Visits</th></tr></thead>
+      <tbody>
+        {% for g in report.grades %}
+        <tr><td class="fw-semibold">{{ g.student__grade_level }}</td><td>{{ g.total }}</td></tr>
+        {% empty %}
+        <tr><td colspan="2" class="text-muted">No visits in this date range.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="field-help mb-0">Symptoms are free text, so similar wording is grouped by lower-casing and splitting on commas and "and".</p>
+</div>
+{% endif %}
+{% endblock %}

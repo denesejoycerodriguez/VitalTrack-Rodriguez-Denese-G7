@@ -11,14 +11,16 @@
         <div class="nav-group">Oversight</div>
         <a class="side-link {% if current and 'student_' in current %}active{% endif %}" href="{% url 'student_list' %}">Students</a>
         <a class="side-link {% if current and 'visit_' in current %}active{% endif %}" href="{% url 'visit_list' %}">Clinic visits</a>
-        <span class="side-link disabled" aria-disabled="true">Reports <span class="soon">Soon</span></span>
+        <a class="side-link {% if current and 'medication_' in current %}active{% endif %}" href="{% url 'medication_list' %}">Medication log</a>
+        <a class="side-link {% if current and 'immunization_' in current %}active{% endif %}" href="{% url 'immunization_list' %}">Immunizations</a>
+        <a class="side-link {% if current and 'report_' in current %}active{% endif %}" href="{% url 'report_index' %}">Reports</a>
         <a class="side-link" href="/admin/">Manage users</a>
       {% else %}
         <div class="nav-group">Clinic</div>
         <a class="side-link {% if current and 'student_' in current %}active{% endif %}" href="{% url 'student_list' %}">Students</a>
         <a class="side-link {% if current and 'visit_' in current %}active{% endif %}" href="{% url 'visit_list' %}">Clinic visits</a>
-        <span class="side-link disabled" aria-disabled="true">Medication log <span class="soon">Soon</span></span>
-        <span class="side-link disabled" aria-disabled="true">Immunizations <span class="soon">Soon</span></span>
+        <a class="side-link {% if current and 'medication_' in current %}active{% endif %}" href="{% url 'medication_list' %}">Medication log</a>
+        <a class="side-link {% if current and 'immunization_' in current %}active{% endif %}" href="{% url 'immunization_list' %}">Immunizations</a>
       {% endif %}
       <div class="nav-group">Account</div>
       <a class="side-link {% if current == 'profile' or current == 'profile_edit' %}active{% endif %}" href="{% url 'profile' %}">My profile</a>

@@ -1,0 +1,58 @@
+{% extends "layout_app.html" %}
+{% block title %}Immunizations{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Immunizations</h1>
+    <p>Vaccines students have received, newest first.</p>
+  </div>
+  {% if user.is_nurse %}
+    <a href="{% url 'immunization_create' %}" data-modal class="btn btn-primary">+ Record immunization</a>
+  {% endif %}
+</div>
+
+<div class="panel mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-10">
+      <label class="form-label" for="id_q">Search by student name or vaccine</label>
+      <input type="text" name="q" id="id_q" value="{{ query }}" class="form-control" placeholder="e.g., MMR, Reyes">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100">Search</button>
+      {% if query %}<a href="{% url 'immunization_list' %}" class="btn btn-outline-secondary">Reset</a>{% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date given</th><th>Student</th><th>Vaccine</th><th>Recorded by</th>
+          {% if user.is_nurse %}<th class="text-end">Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="text-nowrap fw-semibold">{{ r.admin_date|date:"M j, Y" }}</td>
+          <td><a href="{% url 'student_detail' r.student.pk %}" class="text-decoration-none fw-semibold">{{ r.student.last_name }}, {{ r.student.first_name }}</a></td>
+          <td>{{ r.vaccine_type }}</td>
+          <td>{{ r.recorded_by.get_full_name|default:r.recorded_by.username }}</td>
+          {% if user.is_nurse %}
+          <td class="text-end text-nowrap">
+            <a href="{% url 'immunization_edit' r.pk %}" data-modal class="btn btn-sm btn-outline-secondary">Edit</a>
+            <a href="{% url 'immunization_delete' r.pk %}" data-modal class="btn btn-sm btn-outline-danger">Delete</a>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted py-4 text-center">No immunizations recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}
